@@ -1,14 +1,18 @@
-// npx nodemon app.js or npm run dev
+// npx nodemon app.js || npm run dev
 
 const http = require("http")
+const path = require("path")
+const qs = require('querystring')
+const dotenv = require('dotenv')
+dotenv.config()
+const fs = require("fs");
 
 const {MongoClient} = require("mongodb")
 
-const fs = require("fs");
+
 
 
 let collection;
-const qs = require('querystring')
 
 const client = new MongoClient('mongodb://localhost:27017/')
 
@@ -21,9 +25,10 @@ const connect = async()=>{
 
 connect()
 
-const server = http.createServer((req,res)=>{
+const server = http.createServer(async(req,res)=>{
     if(req.url =='/' && req.method == 'GET') {
-        res.end(fs.readFileSync('form.html','utf-8'))
+        res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'})
+        res.end(fs.readFileSync(path.join(__dirname, 'form.html'), 'utf-8'))
     }
     else if(req.url == '/register' && req.method == 'POST') {
         let body = '' 
@@ -38,8 +43,14 @@ const server = http.createServer((req,res)=>{
          res.end('Data Saved successfully')
         })
     }
-})
+    else if(req.url == '/students' && req.method == 'GET') {
+        const data = await collection.find().toArray()
+        res.end(JSON.stringify(data))
+    }
+    })
 
-server.listen(3000,()=>{
-    console.log('server is running...')
+const port = process.env.PORT || 3000
+
+server.listen(port,()=>{
+    console.log('server is running...')                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
 })
