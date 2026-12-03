@@ -12,6 +12,69 @@
         <input type="number" name="phone"><br><br>
         <button type="submit">Submit</button>
 
-    </form>
+    </form> <br><br>
+    <p id="status" role="status"></p>
+    <table border="2" cellpadding="2" cellspacing="1">
+        <thead>
+            <tr>
+                <th>Sr No.</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+            </tr>
+        </thead>
+        <tbody id="table"></tbody>
+    </table>
+
+    <script>
+        const form = document.querySelector('form')
+        const tableBody = document.getElementById('table')
+        const status = document.getElementById('status')
+
+        const showData = async () => {
+            const response = await fetch('/students')
+            if (!response.ok) {
+                throw new Error('Could not load students.')
+            }
+
+            const students = await response.json()
+            tableBody.replaceChildren()
+
+            students.forEach((student, index) => {
+                const row = document.createElement('tr')
+                ;[index + 1, student.name, student.email, student.phone].forEach(value => {
+                    const cell = document.createElement('td')
+                    cell.textContent = value ?? ''
+                    row.appendChild(cell)
+                })
+                tableBody.appendChild(row)
+            })
+        }
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault()
+            status.textContent = ''
+
+            try {
+                const response = await fetch(form.action, {
+                    method: form.method,
+                    body: new URLSearchParams(new FormData(form))
+                })
+                if (!response.ok) {
+                    throw new Error('Could not save student.')
+                }
+
+                form.reset()
+                await showData()
+                status.textContent = 'Student saved.'
+            } catch (error) {
+                status.textContent = error.message
+            }
+        })
+
+        showData().catch(error => {
+            status.textContent = error.message
+        })
+    </script>
 </body>
 </html>

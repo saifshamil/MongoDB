@@ -45,8 +45,10 @@ const server = http.createServer(async(req,res)=>{
     }
     else if(req.url == '/students' && req.method == 'GET') {
         const data = await collection.find().toArray()
+        res.writeHead(200, {'Content-Type': 'application/json; charset=utf-8'})
         res.end(JSON.stringify(data))
     }
+
     })
 
 const port = process.env.PORT || 3000
